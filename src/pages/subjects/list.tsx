@@ -20,6 +20,21 @@ const SubjectsList = () => {
     const [searchQuery, setSearchQuery] = useState('');
     const [SelectedDepartment, setSelectedDepartment] = useState('all');
 
+    const DepartmentFilters = SelectedDepartment === 'all' ? [] : [
+        {
+            field: 'department',
+            operator: 'eq' as const,
+            value: SelectedDepartment
+        }
+    ]
+    const searchFilter = searchQuery ? [
+        {
+            field: 'name',
+            operator: 'contains' as const,
+            value: searchQuery
+        }
+    ] : [];
+
     const subjectTable = useTable<Subject>({
         columns: useMemo<ColumnDef<Subject>[]>(() => [
             {
@@ -35,9 +50,24 @@ const SubjectsList = () => {
                 size: 200,
                 header: () => <p className='column-title'>Name</p>,
                 cell: ({getValue}) => <span 
-                  className='text-foreground'>{getValue<string>()} </span>
-                  
+                  className='text-foreground'>{getValue<string>()} </span>,
+                  filterFn: 'includesString'
+            },
+            {
+                id: 'department',
+                accessorKey: 'department',
+                size: 150,
+                header: () => <p className='column-title'>Department</p>,
+                cell: ({getValue}) => <Badge variant="secondary">{getValue<string>()}</Badge>
+            },
+            {
+                id: 'description',
+                accessorKey: 'description',
+                size: 300,
+                header: () => <p className='column-title'>Description</p>,
+                cell: ({getValue}) => <span className='truncade line-clamp-2'>{getValue<string>()}</span>
             }
+
         ],[]),
         refineCoreProps: {
             resource: 'subjects',
@@ -45,8 +75,17 @@ const SubjectsList = () => {
                 pageSize: 10,
                 mode: 'server',
             },
-            filters: {},
-            sorters: {}    
+            filters: {
+                permanent: [...DepartmentFilters, ...searchFilter]
+            },
+            sorters: {
+                initial: [
+                    {
+                        field: 'id',
+                        order: 'desc'
+                    },
+                ]
+            },   
         }
     });
   return (
@@ -56,7 +95,8 @@ const SubjectsList = () => {
 
         <div className='intro-row'>
             <p>Quick access to essential metrices and management tools</p>
-            <div className='action-row'>
+
+            <div className='actions-row'>
                 <div className='search-field'>
                     <Search className='search-icon' />
 
@@ -69,7 +109,7 @@ const SubjectsList = () => {
                     />
                 </div>
 
-                    <div className='flex gap-2 w-full sm:w-auto mt-2 sm:mt-0'>
+                    <div className='flex gap-2 w-full sm:w-auto'>
                         <Select 
                             value={SelectedDepartment} 
                             onValueChange={setSelectedDepartment}>
@@ -89,7 +129,6 @@ const SubjectsList = () => {
                                         </SelectItem>
                                     ))}
                                 </SelectContent>
-
                         </Select>
 
                         <CreateButton />
