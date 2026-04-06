@@ -7,7 +7,7 @@ export const MOCK_SUBJECTS: Subject[] = [
         name: "Introduction to Computer Science",
         department: "Computer Science",
         description: "An introductory course to computer science concepts and programming.",
-        createdAt: new Date(). toISOString(),
+        createdAt: new Date().toISOString(),
     },
     {
         id: 2,
@@ -15,7 +15,7 @@ export const MOCK_SUBJECTS: Subject[] = [
         name: "Calculus II",
         department: "Mathematics",
         description: "Advanced calculus covering integration techniques, sequences, series, and applications to real-world problems.",
-        createdAt: new Date(). toISOString(),
+        createdAt: new Date().toISOString(),
     },
     {
         id: 3,
@@ -23,7 +23,7 @@ export const MOCK_SUBJECTS: Subject[] = [
         name: "Physics for Engineers",
         department: "Physics",
         description: "Applied physics principles including mechanics, thermodynamics, and electromagnetism relevant to engineering applications.",
-        createdAt: new Date(). toISOString(),
+        createdAt: new Date().toISOString(),
     },
     {
         id: 4,
@@ -31,7 +31,7 @@ export const MOCK_SUBJECTS: Subject[] = [
         name: "English Composition",
         department: "English",
         description: "Comprehensive writing course focusing on essay writing, research methods, and critical analysis. Students develop professional communication skills.",
-        createdAt: new Date(). toISOString(),
+        createdAt: new Date().toISOString(),
     },
     {
         id: 5,
@@ -39,7 +39,7 @@ export const MOCK_SUBJECTS: Subject[] = [
         name: "General Chemistry",
         department: "Chemistry",
         description: "Foundational chemistry course covering atomic structure, chemical bonding, stoichiometry, and laboratory techniques for science majors.",
-        createdAt: new Date(). toISOString(),
+        createdAt: new Date().toISOString(),
     },
     {
         id: 6,
@@ -47,7 +47,7 @@ export const MOCK_SUBJECTS: Subject[] = [
         name: "General Biology",
         department: "Biology",
         description: "Introduction to biological principles including cell biology, genetics, ecology, and evolution. Includes laboratory components.",
-        createdAt: new Date(). toISOString(),
+        createdAt: new Date().toISOString(),
     },
     {
         id: 7,
@@ -55,7 +55,7 @@ export const MOCK_SUBJECTS: Subject[] = [
         name: "Introduction to Psychology",
         department: "Psychology",
         description: "Overview of psychological theories and research methods, covering cognition, behavior, development, and social psychology.",
-        createdAt: new Date(). toISOString(),
+        createdAt: new Date().toISOString(),
     },
     {
         id: 8,
@@ -63,7 +63,7 @@ export const MOCK_SUBJECTS: Subject[] = [
         name: "World History II",
         department: "History",
         description: "Survey of global historical events from the Renaissance to the modern era, examining cultural, political, and economic developments.",
-        createdAt: new Date(). toISOString(),
+        createdAt: new Date().toISOString(),
     },
     {
         id: 9,
@@ -71,6 +71,6 @@ export const MOCK_SUBJECTS: Subject[] = [
         name: "Principles of Microeconomics",
         department: "Economics",
         description: "Fundamental economic concepts including supply and demand, consumer behavior, production theory, and market structures.",
-        createdAt: new Date(). toISOString(),
+        createdAt: new Date().toISOString(),
     },
 ]
