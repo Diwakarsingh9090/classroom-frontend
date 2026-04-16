@@ -127,7 +127,7 @@ const Create = () => {
 
       <Separator />
 
-      <div className="my-4 flex item-center">
+      <div className="my-4 flex items-center">
         <Card className="class-form-card">
           <CardHeader className="relative z-10">
             <CardTitle className="text-2xl pb-0 font-bold">
