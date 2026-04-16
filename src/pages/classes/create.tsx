@@ -18,7 +18,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "@refinedev/react-hook-form";
 import { classSchema } from "@/lib/schema";
 import * as z from "zod";
-import { Label } from "@/components/ui/label";
+
 import {
   Select,
   SelectContent,
@@ -28,7 +28,7 @@ import {
 } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import UploadWidget from "@/components/upload-widget";
-import { set } from "date-fns";
+
 
 const Create = () => {
   const back = useBack();
@@ -100,7 +100,7 @@ const Create = () => {
     },
   ];
   const bannerPublicId = form.watch("bannerCldPubId");
-  const setBannerImage = (file, field) => {
+  const setBannerImage = (file: any, field: any) => {
     if (file) {
       field.onChange(file.url);
       form.setValue("bannerCldPubId", file.publicId, {
@@ -159,7 +159,7 @@ const Create = () => {
                               : null
                           }
                           onChange={ 
-                            (file: any, field: any) => setBannerImage(file, field) 
+                            (file: any) => setBannerImage(file, field) 
                           }
                         />
                       </FormControl>
