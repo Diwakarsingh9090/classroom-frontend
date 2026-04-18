@@ -1,10 +1,9 @@
-import { Breadcrumb } from "@/components/refine-ui/layout/breadcrumb";
-import { CreateView } from "@/components/refine-ui/views/create-view";
+import { useForm } from "@refinedev/react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import { Button } from "@/components/ui/button";
-import { Loader2 } from "lucide-react";
+import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
-import { useBack } from "@refinedev/core";
 import {
   Form,
   FormControl,
@@ -13,12 +12,6 @@ import {
   FormLabel,
   FormMessage,
 } from "@/components/ui/form";
-import { Input } from "@/components/ui/input";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { useForm } from "@refinedev/react-hook-form";
-import { classSchema } from "@/lib/schema";
-import * as z from "zod";
-
 import {
   Select,
   SelectContent,
@@ -26,11 +19,19 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+
+import { CreateView } from "@/components/refine-ui/views/create-view";
+import { Breadcrumb } from "@/components/refine-ui/layout/breadcrumb";
+
 import { Textarea } from "@/components/ui/textarea";
+import { useBack, useList } from "@refinedev/core";
+import { Loader2 } from "lucide-react";
+import { classSchema } from "@/lib/schema";
 import UploadWidget from "@/components/upload-widget";
+import { Subject, User } from "@/types";
+import z from "zod";
 
-
-const Create = () => {
+const ClassesCreate = () => {
   const back = useBack();
 
   const form = useForm({
@@ -45,84 +46,59 @@ const Create = () => {
   });
 
   const {
+    refineCore: { onFinish },
     handleSubmit,
-    control,
     formState: { isSubmitting, errors },
+    control,
   } = form;
 
-  const onSubmit = (values: z.infer<typeof classSchema>) => {
-    try {
-      console.log(values);
-    } catch (e) {
-      console.log("Error creating new class: ", e);
-    }
-  };
-
-  const teachers = [
-    {
-      id: 1,
-      name: "Dr. Alice Smith",
-    },
-    {
-      id: 2,
-      name: "Prof. John Doe",
-    },
-    {
-      id: 3,
-      name: "Dr. Emily Johnson",
-    },
-    {
-      id: 4,
-      name: "Prof. Michael Brown",
-    },
-  ];
-
-  const subjects = [
-    {
-      id: 1,
-      name: "Computer Science",
-      code: "CS101",
-    },
-    {
-      id: 2,
-      name: "Mathematics",
-      code: "MATH201",
-    },
-    {
-      id: 3,
-      name: "Physics",
-      code: "PHYS150",
-    },
-    {
-      id: 4,
-      name: "English",
-      code: "ENG102",
-    },
-  ];
   const bannerPublicId = form.watch("bannerCldPubId");
-  const setBannerImage = (file: any, field: any) => {
-    if (file) {
-      field.onChange(file.url);
-      form.setValue("bannerCldPubId", file.publicId, {
-        shouldValidate: true,
-        shouldDirty: true,
-      });
-    } else {
-      field.onChange("");
-      form.setValue("bannerCldPubId", "", {
-        shouldValidate: true,
-        shouldDirty: true,
-      });
+
+  const onSubmit = async (values: z.infer<typeof classSchema>) => {
+    try {
+      await onFinish(values);
+    } catch (error) {
+      console.error("Error creating class:", error);
     }
   };
+
+  // Fetch subjects list
+  const { query: subjectsQuery } = useList<Subject>({
+    resource: "subjects",
+    pagination: {
+      pageSize: 100,
+    },
+  });
+
+  // Fetch teachers list
+  const { query: teachersQuery } = useList<User>({
+    resource: "users",
+    filters: [
+      {
+        field: "role",
+        operator: "eq",
+        value: "teacher",
+      },
+    ],
+    pagination: {
+      pageSize: 100,
+    },
+  });
+
+  const teachers = teachersQuery.data?.data || [];
+  const teachersLoading = teachersQuery.isLoading;
+
+  const subjects = subjectsQuery.data?.data || [];
+  const subjectsLoading = subjectsQuery.isLoading;
 
   return (
     <CreateView className="class-view">
       <Breadcrumb />
-      <h1 className="page-title">Create Class</h1>
+
+      <h1 className="page-title">Create a Class</h1>
       <div className="intro-row">
-        <p>Provide a required information below to add a class. </p>
-        <Button onClick={back}>Go Back</Button>
+        <p>Provide the required information below to add a class.</p>
+        <Button onClick={() => back()}>Go Back</Button>
       </div>
 
       <Separator />
@@ -130,8 +106,8 @@ const Create = () => {
       <div className="my-4 flex items-center">
         <Card className="class-form-card">
           <CardHeader className="relative z-10">
-            <CardTitle className="text-2xl pb-0 font-bold">
-              Fill out the form
+            <CardTitle className="text-2xl pb-0 font-bold text-gradient-orange">
+              Fill out form
             </CardTitle>
           </CardHeader>
 
@@ -158,9 +134,21 @@ const Create = () => {
                                 }
                               : null
                           }
-                          onChange={ 
-                            (file: any) => setBannerImage(file, field) 
-                          }
+                          onChange={(file) => {
+                            if (file) {
+                              field.onChange(file.url);
+                              form.setValue("bannerCldPubId", file.publicId, {
+                                shouldValidate: true,
+                                shouldDirty: true,
+                              });
+                            } else {
+                              field.onChange("");
+                              form.setValue("bannerCldPubId", "", {
+                                shouldValidate: true,
+                                shouldDirty: true,
+                              });
+                            }
+                          }}
                         />
                       </FormControl>
                       <FormMessage />
@@ -181,18 +169,17 @@ const Create = () => {
                       <FormLabel>
                         Class Name <span className="text-orange-600">*</span>
                       </FormLabel>
-
                       <FormControl>
                         <Input
-                          placeholder="Introduction to CS - Section A"
+                          placeholder="Introduction to Biology - Section A"
                           {...field}
                         />
                       </FormControl>
-
                       <FormMessage />
                     </FormItem>
                   )}
                 />
+
                 <div className="grid sm:grid-cols-2 gap-4">
                   <FormField
                     control={control}
@@ -202,16 +189,16 @@ const Create = () => {
                         <FormLabel>
                           Subject <span className="text-orange-600">*</span>
                         </FormLabel>
-
                         <Select
                           onValueChange={(value) =>
                             field.onChange(Number(value))
                           }
-                          value={field?.value?.toString()}
+                          value={field.value?.toString()}
+                          disabled={subjectsLoading}
                         >
                           <FormControl>
                             <SelectTrigger className="w-full">
-                              <SelectValue placeholder="Select subject" />
+                              <SelectValue placeholder="Select a subject" />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
@@ -225,7 +212,6 @@ const Create = () => {
                             ))}
                           </SelectContent>
                         </Select>
-
                         <FormMessage />
                       </FormItem>
                     )}
@@ -239,35 +225,30 @@ const Create = () => {
                         <FormLabel>
                           Teacher <span className="text-orange-600">*</span>
                         </FormLabel>
-
                         <Select
-                          onValueChange={(value) =>
-                            field.onChange(Number(value))
-                          }
-                          value={field?.value?.toString()}
+                          onValueChange={field.onChange}
+                          value={field.value?.toString()}
+                          disabled={teachersLoading}
                         >
                           <FormControl>
                             <SelectTrigger className="w-full">
-                              <SelectValue placeholder="Select teacher" />
+                              <SelectValue placeholder="Select a teacher" />
                             </SelectTrigger>
                           </FormControl>
                           <SelectContent>
                             {teachers.map((teacher) => (
-                              <SelectItem
-                                key={teacher.id}
-                                value={teacher.id.toString()}
-                              >
+                              <SelectItem key={teacher.id} value={teacher.id}>
                                 {teacher.name}
                               </SelectItem>
                             ))}
                           </SelectContent>
                         </Select>
-
                         <FormMessage />
                       </FormItem>
                     )}
                   />
                 </div>
+
                 <div className="grid sm:grid-cols-2 gap-4">
                   <FormField
                     control={control}
@@ -345,6 +326,7 @@ const Create = () => {
                 />
 
                 <Separator />
+
                 <Button type="submit" size="lg" className="w-full">
                   {isSubmitting ? (
                     <div className="flex gap-1">
@@ -364,4 +346,4 @@ const Create = () => {
   );
 };
 
-export default Create;
+export default ClassesCreate;
