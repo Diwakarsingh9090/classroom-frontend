@@ -20,6 +20,7 @@ import SubjectsCreate from "./pages/subjects/create.tsx";
 import ClassesList from "./pages/classes/list.tsx";
 import ClassesCreate from "./pages/classes/create.tsx";
 import ClassesShow from "./pages/classes/show.tsx";
+import SubjectsShow from "./pages/subjects/show.tsx";
 
 function App() {
   return (
@@ -46,6 +47,7 @@ function App() {
                   name: 'subjects', 
                   list: '/subjects',
                   create: '/subjects/create', 
+                  show: '/subjects/show/:id',
                   meta: {label: 'Subjects', icon: <BookOpen />}
                 },
                 {
@@ -69,6 +71,7 @@ function App() {
                   <Route path="/subjects">
                     <Route index element={<SubjectsList />} />
                     <Route path="create" element={<SubjectsCreate />} />
+                    <Route path="show/:id" element={<SubjectsShow />} />
                   </Route>
 
                   <Route path="/classes">
