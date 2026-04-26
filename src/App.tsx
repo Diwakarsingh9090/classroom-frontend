@@ -1,10 +1,11 @@
-import { Refine } from "@refinedev/core";
+import { Authenticated, Refine } from "@refinedev/core";
 import { DevtoolsPanel, DevtoolsProvider } from "@refinedev/devtools";
 import { RefineKbar, RefineKbarProvider } from "@refinedev/kbar";
 import Dashboard from "./pages/dashboard";
 
 import routerProvider, {
   DocumentTitleHandler,
+  NavigateToResource,
   UnsavedChangesNotifier,
 } from "@refinedev/react-router";
 import { BrowserRouter, Outlet, Route, Routes } from "react-router";
@@ -13,7 +14,8 @@ import { Toaster } from "./components/refine-ui/notification/toaster";
 import { useNotificationProvider } from "./components/refine-ui/notification/use-notification-provider";
 import { ThemeProvider } from "./components/refine-ui/theme/theme-provider";
 import { dataProvider } from "./providers/data.ts";
-import { BookOpen, Building2, GraduationCap, Home } from "lucide-react";
+import { authProvider } from "./providers/auth.ts";
+import { BookOpen, Building2, ClipboardCheck, GraduationCap, Home, Users } from "lucide-react";
 import { Layout } from "./components/refine-ui/layout/layout";
 import SubjectsList from "./pages/subjects/list.tsx";
 import SubjectsCreate from "./pages/subjects/create.tsx";
@@ -24,6 +26,13 @@ import SubjectsShow from "./pages/subjects/show.tsx";
 import DepartmentsList from "./pages/departments/list.tsx";
 import DepartmentsCreate from "./pages/departments/create.tsx";
 import DepartmentsShow from "./pages/departments/show.tsx";
+import FacultyList from "./pages/faculty/list.tsx";
+import FacultyShow from "./pages/faculty/show.tsx";
+import EnrollmentsCreate from "./pages/enrollments/create.tsx";
+import EnrollmentsJoin from "./pages/enrollments/join.tsx";
+import EnrollmentConfirm from "./pages/enrollments/confirm.tsx";
+import { Login } from "./pages/login/index.tsx";
+import { Register } from "./pages/register/index.tsx";
 
 function App() {
   return (
@@ -33,6 +42,7 @@ function App() {
           <DevtoolsProvider>
             <Refine
               dataProvider={dataProvider}
+              authProvider={authProvider}
               notificationProvider={useNotificationProvider()}
               routerProvider={routerProvider}
               options={{
@@ -70,15 +80,48 @@ function App() {
                     icon: <Building2 />,
                   },
                 },
+                {
+                  name: "users",
+                  list: "/faculty",
+                  show: "/faculty/show/:id",
+                  meta: {
+                    label: "Faculty",
+                    icon: <Users />,
+                  },
+                },
+                {
+                  name: "enrollments",
+                  list: "/enrollments/create",
+                  create: "/enrollments/create",
+                  meta: {
+                    label: "Enrollments",
+                    icon: <ClipboardCheck />,
+                  },
+                },
               ]}
             >
               <Routes>
 
-                <Route element={
-                  <Layout>
-                      <Outlet />
-                  </Layout>
-                }>
+                <Route
+                  element={
+                    <Authenticated key="public-routes" fallback={<Outlet />}>
+                      <NavigateToResource fallbackTo="/" />
+                    </Authenticated>
+                  }
+                >
+                  <Route path="/login" element={<Login />} />
+                  <Route path="/register" element={<Register />} />
+                </Route>
+
+                <Route
+                  element={
+                    <Authenticated key="private-routes" fallback={<Login />}>
+                      <Layout>
+                        <Outlet />
+                      </Layout>
+                    </Authenticated>
+                  }
+                >
                   <Route path="/" element={<Dashboard />} />
 
                   <Route path="/subjects">
@@ -97,6 +140,17 @@ function App() {
                     <Route index element={<DepartmentsList />} />
                     <Route path="create" element={<DepartmentsCreate />} />
                     <Route path="show/:id" element={<DepartmentsShow />} />
+                  </Route>
+
+                  <Route path="faculty">
+                    <Route index element={<FacultyList />} />
+                    <Route path="show/:id" element={<FacultyShow />} />
+                  </Route>
+
+                  <Route path="enrollments">
+                    <Route path="create" element={<EnrollmentsCreate />} />
+                    <Route path="join" element={<EnrollmentsJoin />} />
+                    <Route path="confirm" element={<EnrollmentConfirm />} />
                   </Route>
 
                 </Route>
