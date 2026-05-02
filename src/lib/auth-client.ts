@@ -1,8 +1,11 @@
 import { createAuthClient } from "better-auth/react";
 import { BACKEND_BASE_URL, USER_ROLES } from "../constants";
 
+// Remove trailing slash to prevent double slashes
+const sanitizedBaseURL = BACKEND_BASE_URL.replace(/\/$/, "");
+
 export const authClient = createAuthClient({
-  baseURL: `${BACKEND_BASE_URL}/auth`,
+  baseURL: `${sanitizedBaseURL}/auth`,
   user: {
     additionalFields: {
       role: {
